@@ -1,0 +1,32 @@
+# Sensitive - Do NOT commit
+.env
+.env.*
+*.key
+*.pem
+*.secret
+credentials*
+tokens*
+auth/
+.auth
+.tokens
+**/*secret*
+**/*password*
+api_keys*
+
+# Cache & temporary
+cache/
+.cache/
+tmp/
+temp/
+*.lock
+.lock
+sessions/
+node_modules/
+dist/
+build/
+.next/
+
+# System files
+.DS_Store
+Thumbs.db
+*.log

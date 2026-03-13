@@ -1,0 +1,1265 @@
+     1→---
+     2→name: claude-code
+     3→description: Tari Ootle development instructions for Claude Code
+     4→---
+     5→
+     6→## Overview
+     7→
+     8→Tari Ootle is a decentralized application platform built on the Tari Layer 2 network. You build **templates** (smart contracts) in Rust, compile them to WASM (`wasm32-unknown-unknown`), publish them to the network, and interact with deployed **components** (instances of templates) via transactions.
+     9→
+    10→**Key concepts:**
+    11→- **Template** — A Rust module annotated with `#[template]` that defines the logic and state structure. Compiled to WASM and deployed to the network.
+    12→- **Component** — A live instance of a template on-chain. Holds state (struct fields) and exposes public methods.
+    13→- **Resource** — A native digital asset (fungible token or non-fungible NFT). Created with `ResourceBuilder`. Cannot be copied or accidentally destroyed.
+    14→- **Vault** — An on-chain container that holds exactly one type of resource. Must be stored in a component before the function returns.
+    15→- **Bucket** — A temporary container for resources during a transaction. Used to move assets between vaults or to/from method calls.
+    16→- **Transaction** — A set of instructions (CallFunction, CallMethod, etc.) that are signed, submitted, and executed atomically.
+    17→
+    18→**Crate ecosystem:**
+    19→
+    20→| Crate | Purpose | Used In |
+    21→|-------|---------|---------|
+    22→| `tari_template_lib` | Core template library: prelude, `ResourceBuilder`, `Vault`, `Bucket`, `ComponentManager`, `CallerContext`, `emit_event`, `rand`, macros (`args!`, `rule!`, `metadata!`) | Templates (WASM) |
+    23→| `tari_template_lib_types` | Shared types: `Amount`, `ComponentAddress`, `ResourceAddress`, `NonFungibleId`, `AccessRule`, `OwnerRule`, `Metadata` | Templates & client |
+    24→| `tari_ootle_transaction` | `TransactionBuilder` and `args!` macro for constructing transactions | Client & tests |
+    25→| `ootle-rs` | Client wallet and Indexer provider: sign, submit, watch transactions; builtin template helpers (faucet) | Client apps |
+    26→| `tari_template_test_tooling` | Local test harness (dev-dependency): compile templates to WASM and run against the engine in-process | Tests only |
+    27→
+    28→**Important macro distinction:**
+    29→- `args!` (from `tari_template_lib::prelude`) — used **inside templates** for cross-template calls (alias for `invoke_args!`)
+    30→- `args!` (from `tari_ootle_transaction`) — used **in test code and client code** for `TransactionBuilder`, `TemplateTest::call_function`, and `call_method`. Produces `Vec<NamedArg>`.
+    31→
+    32→---
+    33→
+    34→## Getting Started Workflow
+    35→
+    36→The typical development workflow for building on Tari Ootle:
+    37→
+    38→1. **Generate a template project** from the official starter repo:
+    39→   ```bash
+    40→   cargo generate https://github.com/tari-project/wasm-template
+    41→   ```
+    42→   This repo contains:
+    43→   - `wasm_templates/` — Blank template starters (e.g., `wasm_templates/empty`)
+    44→   - `examples/` — Complete working examples with templates and client apps (e.g., `examples/guessing_game/template`, `examples/guessing_game/cli`)
+    45→
+    46→   When prompted, select the subfolder matching your needs.
+    47→
+    48→2. **Write your template** in `src/lib.rs` inside the `#[template]` module.
+    49→
+    50→3. **Build to WASM:**
+    51→   ```bash
+    52→   cargo build --target wasm32-unknown-unknown --release
+    53→   ```
+    54→
+    55→4. **Test locally** using `tari_template_test_tooling` (see [Testing Templates](#testing-templates)).
+    56→
+    57→5. **Publish to the network** via the Wallet Web UI (see [Publishing Templates](#publishing-templates)).
+    58→
+    59→6. **Interact with your component** using a client app built with `ootle-rs`, the Wallet CLI, or a pre-built example CLI from `cargo generate`.
+    60→
+    61→> **Tip:** For the guessing game and other example templates, pre-published template addresses are available on the Esmeralda testnet. Check the [Tari Ootle guides](https://ootle.tari.com/guides/) for current addresses — you can skip publishing and go straight to interacting.
+    62→
+    63→### CLI App Workflow Order (IMPORTANT)
+    64→
+    65→When running a CLI client app (e.g., the guessing game CLI), operations MUST happen in this order:
+    66→
+    67→1. **Initialize wallet** — Create keypairs, select network, connect to indexer
+    68→2. **Fund admin account** — Get tTARI from the faucet
+    69→3. **Publish the template** — Deploy the WASM to the network. **Direct the user to the Wallet Web UI** at `http://127.0.0.1:5100` to publish. Do NOT write custom publish code — the Web UI handles fee estimation, upload, and provides the template address.
+    70→4. **Create/deploy the game component** — Instantiate the template on-chain (requires the template address from step 3)
+    71→5. **Register players** — Add player accounts AFTER the game component exists
+    72→6. **Play** — Start rounds, make guesses, end games
+    73→
+    74→> **CRITICAL:** Never register players or add users before the template is published and the game component is deployed. Players need a component to interact with. Never try to publish a template programmatically unless the CLI already has a publish command — always direct users to the Wallet Web UI for publishing.
+    75→
+    76→### Tooling Requirements
+    77→
+    78→The only tools needed for Ootle development are:
+    79→- `rustup` with the `wasm32-unknown-unknown` target
+    80→- `cargo-generate` (for scaffolding)
+    81→- Standard Rust toolchain (`cargo build`, `cargo test`)
+    82→
+    83→> **Do NOT install** rust-analyzer extensions, cargo-expand, wasm-pack, wasm-bindgen, or other WASM/Rust analysis tools. They are unnecessary for Ootle development and add bloat. The `wasm32-unknown-unknown` target and standard `cargo build` are sufficient.
+    84→
+    85→### Non-Interactive CLI Usage
+    86→
+    87→The generated CLI examples use `dialoguer` for interactive prompts (Select, Input), which requires a real TTY. **Claude Code runs commands in a non-interactive shell without a TTY.**
+    88→
+    89→When running CLI commands that have interactive prompts:
+    90→- **Tell the user to run the command in their terminal** rather than trying to run it through Claude Code
+    91→- Do NOT try to pipe input, use `expect`, or wrap with `script` — these are fragile workarounds
+    92→- Do NOT modify the CLI to add non-interactive flags unless the user specifically asks for it
+    93→- If the CLI already supports `--flag` style arguments that bypass prompts, use those
+    94→
+    95→---
+    96→
+    97→## Writing a Template
+    98→
+    99→### Project Setup
+   100→
+   101→```bash
+   102→# Install cargo-generate if not already installed
+   103→cargo install cargo-generate
+   104→
+   105→# Generate a new template project from the official starter
+   106→cargo generate https://github.com/tari-project/wasm-template
+   107→```
+   108→
+   109→The [wasm-template](https://github.com/tari-project/wasm-template) repository offers multiple starting points:
+   110→- **`wasm_templates/empty`** — A minimal blank template to start from scratch
+   111→- **`examples/guessing_game/template`** — A complete guessing game template with tests
+   112→- **`examples/guessing_game/cli`** — A ready-to-use CLI client for the guessing game
+   113→
+   114→When you run `cargo generate`, select the subfolder that matches your goal. For a blank slate, choose a `wasm_templates/` entry. For a working example to learn from, choose from `examples/`.
+   115→
+   116→A generated template project looks like:
+   117→```
+   118→your_template/
+   119→├── Cargo.toml
+   120→├── src/
+   121→│   └── lib.rs      # Template source code
+   122→└── tests/
+   123→    └── test.rs     # Unit tests
+   124→```
+   125→
+   126→The generated `Cargo.toml` must include:
+   127→```toml
+   128→[package]
+   129→name = "your_template"
+   130→version = "0.1.0"
+   131→edition = "2024"
+   132→
+   133→[dependencies]
+   134→tari_template_lib = "0.20"
+   135→
+   136→[lib]
+   137→crate-type = ["cdylib"]
+   138→
+   139→[profile.release]
+   140→opt-level = 's'     # Optimize for size.
+   141→lto = true          # Enable Link Time Optimization.
+   142→codegen-units = 1   # Reduce number of codegen units to increase optimizations.
+   143→panic = 'abort'     # Abort on panic.
+   144→strip = true          # Strip symbols and debug info.
+   145→```
+   146→
+   147→> **CRITICAL:** The `crate-type = ["cdylib"]` is required for WASM compilation. Without it, the build will not produce a `.wasm` file.
+   148→
+   149→> **Tip:** The `[profile.release]` section in `Cargo.toml` significantly reduces the size of the compiled WASM file, which lowers the fees required for on-chain storage and publishing.
+   150→
+   151→> **Versions:** These crate versions are updated as new releases are published to crates.io. Use the minor version (e.g. `"0.20"` not `"0.20.5"`) to automatically get the latest patch. Before starting a new template, check [crates.io](https://crates.io/crates/tari_template_lib) for a newer minor version (e.g. `"0.21"`, `"0.22"`).
+   152→
+   153→### Compilation
+   154→
+   155→```bash
+   156→# Add the WASM target (one-time setup)
+   157→rustup target add wasm32-unknown-unknown
+   158→
+   159→# Build the template
+   160→cargo build --target wasm32-unknown-unknown --release
+   161→```
+   162→
+   163→Output: `target/wasm32-unknown-unknown/release/your_template_name.wasm`
+   164→
+   165→### Template Structure
+   166→
+   167→Every template follows this pattern:
+   168→
+   169→```rust
+   170→use tari_template_lib::prelude::*;
+   171→
+   172→#[template]
+   173→mod my_template {
+   174→    use super::*;
+   175→
+   176→    // Component state — all fields must be serde-serializable
+   177→    pub struct MyComponent {
+   178→        my_vault: Vault,
+   179→        counter: u64,
+   180→    }
+   181→
+   182→    impl MyComponent {
+   183→        // CONSTRUCTOR: any function returning Self or Component<Self>
+   184→        // creates a new component instance on-chain when called via CallFunction
+   185→        pub fn new() -> Component<Self> {
+   186→            let token = ResourceBuilder::public_fungible()
+   187→                .with_token_symbol("TOK")
+   188→                .build(); // → ResourceAddress
+   189→
+   190→            Component::new(Self {
+   191→                my_vault: Vault::new_empty(token),
+   192→                counter: 0,
+   193→            })
+   194→            .with_access_rules(
+   195→                ComponentAccessRules::new()
+   196→                    .method("public_method", rule!(allow_all))
+   197→                    .default(rule!(deny_all))
+   198→            )
+   199→            .create()
+   200→        }
+   201→
+   202→        // PUBLIC METHOD: takes &self or &mut self, called via CallMethod
+   203→        pub fn public_method(&mut self, value: u64) {
+   204→            self.counter += value;
+   205→        }
+   206→
+   207→        // READ-ONLY METHOD: takes &self, cannot modify state
+   208→        pub fn get_counter(&self) -> u64 {
+   209→            self.counter
+   210→        }
+   211→
+   212→        // FUNCTION (no &self): called via CallFunction on the template, not a method on a component
+   213→        pub fn greet(name: String) -> String {
+   214→            format!("Hello, {}!", name)
+   215→        }
+   216→    }
+   217→
+   218→    // Private helper: no &self, not in impl block's public interface
+   219→    fn internal_helper() -> u64 {
+   220→        42
+   221→    }
+   222→}
+   223→```
+   224→
+   225→### The `#[template]` Macro
+   226→
+   227→- Generates the WASM ABI so the validator engine can call your code
+   228→- Exposes public functions in `impl` blocks as callable methods/functions
+   229→- Handles state serialization/deserialization automatically
+   230→- Structs defined inside the `#[template]` module automatically get serde derives
+   231→- Only one `#[template]` module per crate
+   232→
+   233→### Component State Rules
+   234→
+   235→- All struct fields MUST be serde-serializable (types from `tari_template_lib` already are)
+   236→- Use `&mut self` methods to modify state
+   237→- Use `&self` methods for read-only access
+   238→- A component can also be an `enum`
+   239→- State size affects transaction costs
+   240→- Supported field types: all Rust primitives, `String`, `Vec<T>`, `HashMap<K,V>`, `BTreeMap<K,V>`, `Option<T>`, `Vault`, `Amount`, `ResourceAddress`, `ComponentAddress`, `RistrettoPublicKeyBytes`, `NonFungibleId`, `ComponentManager`, and any struct inside the `#[template]` module
+   241→
+   242→### Constructors
+   243→
+   244→```rust
+   245→// Simple constructor — returning Self creates the component with default rules
+   246→pub fn new_simple() -> Self {
+   247→    Self { counter: 0 }
+   248→}
+   249→
+   250→// Explicit constructor — returns Component<Self> for full control
+   251→pub fn new_explicit() -> Component<Self> {
+   252→    Component::new(Self { counter: 0 })
+   253→        .with_access_rules(ComponentAccessRules::new()
+   254→            .method("do_something", rule!(allow_all))
+   255→            .default(rule!(deny_all))
+   256→        )
+   257→        .with_owner_rule(OwnerRule::OwnedBySigner)
+   258→        .create()
+   259→}
+   260→
+   261→// Constructor with address allocation — allows creating and calling in one transaction
+   262→pub fn new_with_allocation(addr: ComponentAddressAllocation) -> Component<Self> {
+   263→    Component::new(Self { counter: 0 })
+   264→        .with_address_allocation(addr)
+   265→        .with_access_rules(ComponentAccessRules::new()
+   266→            .method("do_something", rule!(allow_all))
+   267→            .default(rule!(deny_all))
+   268→        )
+   269→        .create()
+   270→}
+   271→
+   272→// Constructor with public key address — deterministic address from a public key
+   273→pub fn new_with_public_key() -> Component<Self> {
+   274→    let pk = CallerContext::transaction_signer_public_key();
+   275→    Component::new(Self { counter: 0 })
+   276→        .with_public_key_address(pk)
+   277→        .with_access_rules(ComponentAccessRules::allow_all())
+   278→        .create()
+   279→}
+   280→```
+   281→
+   282→### Error Handling
+   283→
+   284→Errors in templates are handled by panicking. When a panic occurs, the transaction fails atomically and no state changes are committed:
+   285→
+   286→```rust
+   287→pub fn do_something(&mut self, value: u64) {
+   288→    assert_ne!(value, 0, "Value cannot be zero");
+   289→    assert!(value <= 1024, "Value too large");
+   290→    if !value.is_power_of_two() {
+   291→        panic!("Value must be a power of two");
+   292→    }
+   293→    self.counter += value;
+   294→}
+   295→```
+   296→
+   297→> There are no Result-based error flows in templates. Panics are the error mechanism.
+   298→
+   299→---
+   300→
+   301→## Resources
+   302→
+   303→There are 4 resource types:
+   304→- **Public Fungible** — Interchangeable tokens (like ERC-20), amounts visible on-chain
+   305→- **Public Non-Fungible** — Unique tokens (like ERC-721), metadata visible on-chain
+   306→- **Confidential** — Fungible tokens with hidden amounts (Pedersen commitments)
+   307→- **Stealth** — Confidential UTXOs with hidden owners (TARI/tTARI is a stealth resource)
+   308→
+   309→### Creating Resources
+   310→
+   311→```rust
+   312→// ─── Public Fungible Token ───
+   313→// Without initial supply → returns ResourceAddress
+   314→let token_addr: ResourceAddress = ResourceBuilder::public_fungible()
+   315→    .with_token_symbol("TOK")
+   316→    .metadata("name", "My Token")
+   317→    .build();
+   318→
+   319→// With initial supply → returns Bucket containing tokens
+   320→let token_bucket: Bucket = ResourceBuilder::public_fungible()
+   321→    .with_token_symbol("TOK")
+   322→    .metadata("name", "My Token")
+   323→    .initial_supply(Amount::from(1000))
+   324→    .build();
+   325→
+   326→// ─── Non-Fungible (NFT) ───
+   327→let nft_addr: ResourceAddress = ResourceBuilder::non_fungible()
+   328→    .with_token_symbol("NFT")
+   329→    .metadata("name", "My NFT Collection")
+   330→    .build();    // Mint later via ResourceManager
+   331→
+   332→// With initial supply of NFTs
+   333→let nft_bucket: Bucket = ResourceBuilder::non_fungible()
+   334→    .with_token_symbol("NFT")
+   335→    .initial_supply_with_data(vec![
+   336→        (NonFungibleId::from_u64(1), &metadata!["name" => "First"], &()),
+   337→        (NonFungibleId::from_u64(2), &metadata!["name" => "Second"], &()),
+   338→    ])
+   339→    .build();
+   340→
+   341→// ─── Confidential Fungible ───
+   342→let conf_addr: ResourceAddress = ResourceBuilder::confidential()
+   343→    .with_token_symbol("cTOK")
+   344→    .with_view_key(CallerContext::transaction_signer_public_key())
+   345→    .build();
+   346→
+   347→// ─── Stealth (like TARI) ───
+   348→let stealth_addr: ResourceAddress = ResourceBuilder::stealth()
+   349→    .with_token_symbol("sTOK")
+   350→    .build();
+   351→```
+   352→
+   353→### Resource Builder Options (All Types)
+   354→
+   355→```rust
+   356→ResourceBuilder::public_fungible()  // or non_fungible(), confidential(), stealth()
+   357→    // Metadata
+   358→    .with_token_symbol("SYM")              // Token symbol (displayed by explorers)
+   359→    .metadata("name", "Token Name")        // Add metadata key-value pair
+   360→    .add_metadata("key", "value")          // Same as .metadata()
+   361→
+   362→    // Access rules on the resource itself
+   363→    .mintable(rule!(resource(admin_badge))) // Who can mint new tokens (default: deny_all)
+   364→    .burnable(rule!(allow_all))            // Who can burn tokens (default: deny_all)
+   365→    .recallable(rule!(deny_all))           // Who can forcefully recall from vaults
+   366→    .freezable(rule!(deny_all))            // Who can freeze vaults holding this resource
+   367→    .withdrawable(rule!(allow_all))        // Who can withdraw (default: allow_all)
+   368→    .depositable(rule!(allow_all))         // Who can deposit (default: allow_all)
+   369→    .update_non_fungible_data(rule!(...))  // Who can update NFT mutable data
+   370→    .update_access_rules(rule!(...))       // Who can change these rules later
+   371→
+   372→    // Ownership
+   373→    .with_owner_rule(OwnerRule::OwnedBySigner)  // Owner of the resource definition
+   374→
+   375→    // Advanced
+   376→    .with_divisibility(2)                  // Fungible only: decimal places (default: 0)
+   377→    .disable_total_supply_tracking()       // Don't track total supply on-chain
+   378→    .with_address_allocation(alloc)        // Pre-allocated resource address
+   379→
+   380→    // Finalize
+   381→    .build()                               // Create the resource (returns ResourceAddress)
+   382→    .initial_supply(Amount::from(1000))    // Mint initial tokens (changes return to Bucket)
+   383→```
+   384→
+   385→### Minting NFTs After Creation
+   386→
+   387→```rust
+   388→let manager: ResourceManager = vault.get_resource_manager();
+   389→
+   390→// Mint a single NFT
+   391→let nft_bucket: Bucket = manager.mint_non_fungible(
+   392→    NonFungibleId::from_string("unique-id"),   // Unique ID within this resource
+   393→    &metadata!["name" => "My NFT"],            // Immutable data (cannot change after mint)
+   394→    &(),                                        // Mutable data (can be updated later)
+   395→);
+   396→
+   397→// NonFungibleId variants:
+   398→NonFungibleId::from_string("my-id")       // String (max 64 chars)
+   399→NonFungibleId::from_u64(42)               // u64
+   400→NonFungibleId::from_u32(1)                // u32
+   401→NonFungibleId::from_u256([0u8; 32])       // 32-byte array
+   402→NonFungibleId::random()                   // Random UUID-style
+   403→```
+   404→
+   405→### Vaults — Complete API
+   406→
+   407→```rust
+   408→// ─── Creation ───
+   409→let vault = Vault::new_empty(resource_address);      // Empty vault for a resource type
+   410→let vault = Vault::from_bucket(bucket);              // Create vault containing bucket's tokens
+   411→
+   412→// ─── Deposits ───
+   413→vault.deposit(bucket);                               // Add tokens from bucket into vault
+   414→
+   415→// ─── Withdrawals ───
+   416→let bucket = vault.withdraw(amount);                 // Withdraw fungible amount → Bucket
+   417→let bucket = vault.withdraw(1u64);                   // Can pass u64 directly
+   418→let bucket = vault.withdraw_non_fungible(nft_id);    // Withdraw one NFT by ID → Bucket
+   419→let bucket = vault.withdraw_non_fungibles(id_set);   // Withdraw multiple NFTs → Bucket
+   420→let bucket = vault.withdraw_all();                   // Withdraw everything → Bucket
+   421→
+   422→// ─── Queries ───
+   423→let balance: Amount = vault.balance();               // Current balance
+   424→let locked: Amount = vault.locked_balance();         // Locked/frozen balance
+   425→let addr: ResourceAddress = vault.resource_address();// Resource type held by this vault
+   426→let ids: BTreeSet<NonFungibleId> = vault.get_non_fungible_ids(); // All NFT IDs in vault
+   427→
+   428→// ─── Resource Management ───
+   429→let manager: ResourceManager = vault.get_resource_manager(); // For minting etc.
+   430→
+   431→// ─── Fee Payment ───
+   432→vault.pay_fee(amount);                               // Pay transaction fee from this vault
+   433→
+   434→// ─── Authorization ───
+   435→vault.authorize();                                   // Create auth proof from vault contents (RAII)
+   436→let proof = vault.create_proof_by_amount(amount);    // Create proof for a specific amount
+   437→```
+   438→
+   439→> **CRITICAL:** A `Vault` MUST be stored in a component struct field before the function returns. An orphaned vault (created but not stored) will cause the transaction to fail.
+   440→
+   441→### Buckets — Complete API
+   442→
+   443→```rust
+   444→// ─── Queries ───
+   445→let addr: ResourceAddress = bucket.resource_address(); // What resource this holds
+   446→let rtype: ResourceType = bucket.resource_type();       // Fungible, NonFungible, etc.
+   447→let amt: Amount = bucket.amount();                      // How many tokens
+   448→let empty: bool = bucket.is_empty();                    // Whether empty
+   449→let ids = bucket.get_non_fungible_ids();                // NFT IDs in bucket
+   450→let nfts = bucket.get_non_fungibles();                  // Full NFT data
+   451→
+   452→// ─── Splitting ───
+   453→let new_bucket = bucket.take(Amount::from(50));         // Split off some tokens
+   454→
+   455→// ─── Combining ───
+   456→let combined = bucket.join(other_bucket);               // Merge two same-resource buckets
+   457→
+   458→// ─── Destruction ───
+   459→bucket.burn();                                          // Permanently destroy tokens
+   460→bucket.drop_empty();                                    // Assert empty and drop (panics if not)
+   461→
+   462→// ─── Proofs ───
+   463→let proof = bucket.create_proof();                      // Create ownership proof
+   464→```
+   465→
+   466→> **CRITICAL:** A `Bucket` MUST be consumed before the function returns. Consume it by: depositing into a vault, burning, returning from a function, or passing to another component. An orphaned bucket will cause the transaction to fail.
+   467→
+   468→---
+   469→
+   470→## Access Rules and Authorization
+   471→
+   472→### Component Access Rules
+   473→
+   474→```rust
+   475→Component::new(Self { ... })
+   476→    .with_access_rules(
+   477→        ComponentAccessRules::new()      // Default: deny_all for unlisted methods
+   478→            .method("guess", rule!(allow_all))
+   479→            .method("admin_action", rule!(resource(admin_badge)))
+   480→            .default(rule!(deny_all))
+   481→    )
+   482→    // OR use the convenience constructor:
+   483→    // ComponentAccessRules::allow_all()  // Default: allow_all for unlisted methods
+   484→    .with_owner_rule(OwnerRule::OwnedBySigner)
+   485→    .create()
+   486→```
+   487→
+   488→### The `rule!` Macro — Complete Reference
+   489→
+   490→```rust
+   491→// ─── Basic Rules ───
+   492→rule!(allow_all)                                        // No restrictions
+   493→rule!(deny_all)                                         // Nobody can call
+   494→
+   495→// ─── Resource-Based Rules ───
+   496→rule!(resource(resource_address))                       // Must hold this resource in a proof
+   497→rule!(non_fungible(NonFungibleAddress::new(res, id)))   // Must hold specific NFT
+   498→rule!(public_key(ristretto_public_key_bytes))           // Must be signed by this key
+   499→
+   500→// ─── Scope Rules ───
+   501→rule!(component(component_address))                     // Only callable from this component
+   502→rule!(template(template_address))                       // Only callable from this template
+   503→
+   504→// ─── Composite Rules ───
+   505→rule!(any_of(resource(a), resource(b)))                 // Any one condition met (OR)
+   506→rule!(all_of(resource(a), resource(b)))                 // All conditions met (AND)
+   507→rule!(m_of_n(2, resource(a), resource(b), resource(c)))// M of N conditions met
+   508→```
+   509→
+   510→### Owner Rules
+   511→
+   512→```rust
+   513→OwnerRule::OwnedBySigner           // Default: transaction signer is owner
+   514→OwnerRule::None                    // No owner (nobody can update access rules)
+   515→OwnerRule::ByAccessRule(rule)      // Custom rule determines ownership
+   516→OwnerRule::ByPublicKey(pk)         // Specific public key is owner
+   517→```
+   518→
+   519→### Caller Context — Complete API
+   520→
+   521→```rust
+   522→// Get the authenticated signer (ALWAYS use this for identity, never accept as argument)
+   523→let signer: RistrettoPublicKeyBytes = CallerContext::transaction_signer_public_key();
+   524→
+   525→// Get current component address (only in CallMethod context)
+   526→let addr: ComponentAddress = CallerContext::current_component_address();
+   527→
+   528→// Get signer proof (for passing as authorization)
+   529→let proof: Proof = CallerContext::get_main_signer_proof();
+   530→let proof: Proof = CallerContext::get_signer_proof_for_public_key(pk);
+   531→
+   532→// Address allocation (for creating components/resources with deterministic addresses)
+   533→let alloc: ComponentAddressAllocation = CallerContext::allocate_component_address(None);
+   534→let alloc: ComponentAddressAllocation = CallerContext::allocate_component_address(Some(pk));
+   535→let alloc: ResourceAddressAllocation = CallerContext::allocate_resource_address();
+   536→```
+   537→
+   538→> **NEVER** accept a public key as a method argument for authentication. Always use `CallerContext::transaction_signer_public_key()` — it cannot be spoofed.
+   539→
+   540→---
+   541→
+   542→## Cross-Component Calls
+   543→
+   544→```rust
+   545→// Get a reference to another component
+   546→let other: ComponentManager = ComponentManager::get(component_address);
+   547→
+   548→// Call a method that returns a value
+   549→let value: u64 = other.call("method_name", args![arg1, arg2]);
+   550→
+   551→// Call a method that returns unit (fire-and-forget)
+   552→other.invoke("method_name", args![arg1, arg2]);
+   553→
+   554→// Common pattern: deposit a bucket into another component (e.g., Account)
+   555→other.invoke("deposit", args![prize_bucket]);
+   556→
+   557→// Get template address of a component
+   558→let tmpl: TemplateAddress = other.get_template_address();
+   559→
+   560→// Get the address
+   561→let addr: ComponentAddress = other.component_address();
+   562→```
+   563→
+   564→---
+   565→
+   566→## Events
+   567→
+   568→```rust
+   569→// Emit an event (permanently recorded in the transaction receipt)
+   570→emit_event("GameEnded", metadata![
+   571→    "winner_account" => winner_address.to_string(),
+   572→    "number" => winning_number.to_string(),
+   573→    "round" => round.to_string(),
+   574→]);
+   575→```
+   576→
+   577→Events are indexed by the Indexer and can be queried by explorers and dApps. The topic is formatted as `"TemplateName.EventTopic"` in receipts.
+   578→
+   579→---
+   580→
+   581→## Randomness
+   582→
+   583→```rust
+   584→use tari_template_lib::rand::random_bytes;
+   585→
+   586→// Get N pseudorandom bytes
+   587→let bytes: Vec<u8> = random_bytes(4);
+   588→
+   589→// Convenience: get a random u32
+   590→use tari_template_lib::rand::random_u32;
+   591→let n: u32 = random_u32();
+   592→
+   593→// Common pattern: random number in range
+   594→fn generate_number() -> u8 {
+   595→    random_bytes(1)[0] % 11  // 0..=10
+   596→}
+   597→```
+   598→
+   599→> **WARNING:** `random_bytes` is deterministic — entropy comes from the transaction itself to ensure all validators produce the same result. Do NOT use for cryptographic security. You cannot use the `rand` crate in templates (no entropy source on `wasm32-unknown-unknown`).
+   600→
+   601→---
+   602→
+   603→## Publishing Templates
+   604→
+   605→> **STOP: Do NOT write a publish command.** When the user needs to publish a template, tell them to use the Wallet Web UI. Do NOT add a `publish` subcommand to CLI apps, do NOT write `publish_template()` code, do NOT try to create a programmatic publish workflow. The Web UI at `http://127.0.0.1:5100` is the correct and only supported way to publish templates.
+   606→
+   607→### Publish via Wallet Web UI (The Only Supported Method)
+   608→
+   609→1. Open the Tari Ootle Wallet web UI (default: `http://127.0.0.1:5100`)
+   610→2. Click "Publish Template" on the Home page
+   611→3. Select fee account with tTARI (testnet Tari)
+   612→4. Upload the `.wasm` file from `target/wasm32-unknown-unknown/release/`
+   613→5. Click "Estimate Fee" then "Publish Template"
+   614→6. Find the template address under "Templates" in the sidebar
+   615→7. Paste the template address into the CLI's state file or `--template-address` flag
+   616→
+   617→### Publish Programmatically (ootle-rs) — Reference Only
+   618→
+   619→> This section is reference documentation for existing publish implementations. Do NOT use this to write new publish commands — direct users to the Web UI instead.
+   620→
+   621→```rust
+   622→use tari_ootle_transaction::TransactionBuilder;
+   623→use ootle_rs::TransactionRequest;
+   624→
+   625→let wasm_binary: Vec<u8> = std::fs::read("target/wasm32-unknown-unknown/release/your_template.wasm")?;
+   626→let unsigned = TransactionBuilder::new(provider.network())
+   627→    .with_auto_fill_inputs()
+   628→    .pay_fee_from_component(account_addr, 250_000u64) // See fee note below
+   629→    .publish_template(wasm_binary.try_into().unwrap())
+   630→    .build_unsigned();
+   631→let tx = TransactionRequest::default()
+   632→    .with_transaction(unsigned)
+   633→    .build(provider.wallet())
+   634→    .await?;
+   635→let receipt = provider.send_transaction(tx).await?.watch().await?;
+   636→
+   637→// Get the new template address from the receipt
+   638→let template_addr = receipt.diff_summary.upped
+   639→    .iter()
+   640→    .find_map(|s| s.substate_id.as_template())
+   641→    .expect("template address in receipt");
+   642→```
+   643→
+   644→> **Fee guidance for publishing:** Template publishing fees are proportional to WASM binary size. A typical template (~100-300 KB) needs **150,000-250,000** fee units. If you get an "insufficient fees" error, increase the fee amount. You can use the Wallet Web UI's "Estimate Fee" button to get an accurate estimate before publishing.
+   645→
+   646→---
+   647→
+   648→## Interacting with Deployed Components (Client-Side Rust)
+   649→
+   650→### Setup Wallet and Provider
+   651→
+   652→```rust
+   653→use ootle_rs::{
+   654→    key_provider::PrivateKeyProvider,
+   655→    provider::ProviderBuilder,
+   656→    wallet::OotleWallet,
+   657→    default_indexer_url,
+   658→};
+   659→use tari_ootle_common_types::Network;
+   660→
+   661→const NETWORK: Network = Network::Esmeralda;  // Testnet (default_indexer_url is configured)
+   662→
+   663→// Create a random wallet (for testing) or load from seed
+   664→let secret = PrivateKeyProvider::random(NETWORK);
+   665→let wallet = OotleWallet::from(secret);
+   666→
+   667→let mut provider = ProviderBuilder::new()
+   668→    .wallet(wallet)
+   669→    .connect(default_indexer_url(NETWORK))
+   670→    .await?;
+   671→
+   672→// With custom transaction timeout (default is 32 seconds — too short for testnet):
+   673→use std::time::Duration;
+   674→let mut provider = ProviderBuilder::new()
+   675→    .wallet(wallet)
+   676→    .connect_with_transaction_timeout(default_indexer_url(NETWORK), Duration::from_secs(120))
+   677→    .await?;
+   678→```
+   679→
+   680→> **Timeout guidance:** The default transaction timeout is 32 seconds, which is often too short for the Esmeralda testnet. Use `connect_with_transaction_timeout()` with 120 seconds for testnet usage. LocalNet is faster and the default is usually fine.
+   681→
+   682→**Available networks:**
+   683→- `Network::Esmeralda` — Public testnet (indexer: `http://217.182.93.35:50124`)
+   684→- `Network::LocalNet` — Local development (indexer: `http://localhost:12500`)
+   685→- Other networks (MainNet, StageNet, NextNet, Igor) are not yet configured with default indexer URLs
+   686→
+   687→### Fund Account (Testnet Faucet)
+   688→
+   689→```rust
+   690→use ootle_rs::{
+   691→    TransactionRequest,
+   692→    builtin_templates::{UnsignedTransactionBuilder, faucet::IFaucet},
+   693→};
+   694→use tari_template_lib_types::constants::TARI;
+   695→
+   696→let unsigned_tx = IFaucet::new(&provider)
+   697→    .take_faucet_funds(10 * TARI)    // Request 10 TARI
+   698→    .pay_fee(500u64)                     // Fee for the transaction
+   699→    .prepare()
+   700→    .await?;
+   701→
+   702→let tx = TransactionRequest::default()
+   703→    .with_transaction(unsigned_tx)
+   704→    .build(provider.wallet())
+   705→    .await?;
+   706→
+   707→let pending = provider.send_transaction(tx).await?;
+   708→let outcome = pending.watch().await?;
+   709→```
+   710→
+   711→### Transaction Pattern (Sign → Send → Watch)
+   712→
+   713→Every on-chain interaction follows this pattern:
+   714→
+   715→```rust
+   716→use tari_ootle_transaction::{TransactionBuilder, args};
+   717→use ootle_rs::TransactionRequest;
+   718→
+   719→// 1. Build an unsigned transaction
+   720→let unsigned_tx = TransactionBuilder::new(provider.network())
+   721→    .with_auto_fill_inputs()                              // Auto-detect input substates
+   722→    .pay_fee_from_component(account_addr, 2000u64)        // Pay fee from account
+   723→    .call_function(template_addr, "new", args![])         // Or call_method(...)
+   724→    .build_unsigned();
+   725→
+   726→// 2. Sign it
+   727→let tx = TransactionRequest::default()
+   728→    .with_transaction(unsigned_tx)
+   729→    .build(provider.wallet())
+   730→    .await?;
+   731→
+   732→// 3. Send and wait for finalization
+   733→let pending = provider.send_transaction(tx).await?;
+   734→let receipt = pending.watch().await?;
+   735→```
+   736→
+   737→### Call a Template Function (Create Component)
+   738→
+   739→```rust
+   740→let unsigned_tx = TransactionBuilder::new(provider.network())
+   741→    .with_auto_fill_inputs()
+   742→    .pay_fee_from_component(account_addr, 2000u64)
+   743→    .call_function(template_addr, "new", args![])
+   744→    .build_unsigned();
+   745→```
+   746→
+   747→### Call a Component Method
+   748→
+   749→```rust
+   750→let unsigned_tx = TransactionBuilder::new(provider.network())
+   751→    .with_auto_fill_inputs()
+   752→    .pay_fee_from_component(account_addr, 2000u64)
+   753→    .call_method(component_addr, "start_game", args![nft_id])
+   754→    .build_unsigned();
+   755→```
+   756→
+   757→### TransactionBuilder — Key Methods
+   758→
+   759→```rust
+   760→TransactionBuilder::new(network)
+   761→    // Input handling
+   762→    .with_auto_fill_inputs()                    // Auto-detect required substates
+   763→    .add_input(substate_address)                // Add specific input
+   764→    .with_inputs(iter_of_inputs)                // Add multiple inputs
+   765→    .with_unversioned_inputs(iter)              // Add unversioned inputs
+   766→
+   767→    // Fee payment
+   768→    .pay_fee_from_component(account, amount)    // Pay fee from an account component
+   769→    .pay_fee_from_bucket(bucket_label, amount)  // Pay fee from a workspace bucket
+   770→
+   771→    // Instructions
+   772→    .call_function(template, "fn_name", args![...])   // Call template function
+   773→    .call_method(component, "method", args![...])     // Call component method
+   774→    .create_account(public_key)                        // Create an account component
+   775→    .create_account_with_bucket(pk, bucket_label)      // Create account with initial funds
+   776→    .publish_template(wasm_binary)                     // Deploy a template
+   777→
+   778→    // Workspace (chain instruction outputs)
+   779→    .put_last_instruction_output_on_workspace("label") // Store output for later use
+   780→    .take_from_bucket("label", amount)                 // Take from workspace bucket
+   781→
+   782→    // Address allocation
+   783→    .allocate_component_address()                      // Pre-allocate component address
+   784→    .allocate_resource_address()                       // Pre-allocate resource address
+   785→
+   786→    // Build
+   787→    .build_unsigned()                                  // Produce unsigned transaction
+   788→```
+   789→
+   790→### Read Addresses from Receipts
+   791→
+   792→```rust
+   793→// Find the new component address
+   794→let component_addr = receipt.diff_summary.upped
+   795→    .iter()
+   796→    .find_map(|s| s.substate_id.as_component_address())
+   797→    .expect("component address in receipt");
+   798→
+   799→// Find a resource address (excluding native TARI)
+   800→use tari_template_lib_types::constants::TARI_TOKEN;
+   801→let resource_addr = receipt.diff_summary.upped
+   802→    .iter()
+   803→    .find_map(|s| s.substate_id.as_resource_address().filter(|a| *a != TARI_TOKEN))
+   804→    .expect("resource address in receipt");
+   805→
+   806→// Find a template address (returns PublishedTemplateAddress)
+   807→// IMPORTANT: Use as_template() on SubstateId — NOT as_template_address()
+   808→// as_template_address() does NOT exist on SubstateId
+   809→let template_addr = receipt.diff_summary.upped
+   810→    .iter()
+   811→    .find_map(|s| s.substate_id.as_template())
+   812→    .expect("template address in receipt");
+   813→```
+   814→
+   815→> **IMPORTANT API note:** On `SubstateId`, the method is `as_template()` — it returns `Option<PublishedTemplateAddress>`. There is NO `as_template_address()` method on `SubstateId`. If you need the underlying `TemplateAddress` (a `Hash32`), call `.as_template_address()` on the `PublishedTemplateAddress` result, not on the `SubstateId`.
+   816→
+   817→### Read Events from Receipts
+   818→
+   819→```rust
+   820→let event = receipt.events
+   821→    .iter()
+   822→    .find(|e| e.topic() == "GuessingGame.GameEnded")
+   823→    .expect("event in receipt");
+   824→
+   825→let value = event.get_payload("field_name");
+   826→```
+   827→
+   828→### Manual Inputs
+   829→
+   830→When the transaction touches vaults/components that auto-fill can't detect, add them manually:
+   831→
+   832→```rust
+   833→let unsigned_tx = TransactionBuilder::new(provider.network())
+   834→    .with_auto_fill_inputs()
+   835→    .add_input(specific_substate_address)
+   836→    .with_inputs(addresses.iter().copied().map(Into::into))
+   837→    .pay_fee_from_component(account_addr, 2000u64)
+   838→    .call_method(component_addr, "end_game", args![])
+   839→    .build_unsigned();
+   840→```
+   841→
+   842→---
+   843→
+   844→## Testing Templates
+   845→
+   846→Use `tari_template_test_tooling` as a **dev-dependency**. It compiles your template to WASM and runs transactions against it locally using the same execution engine as the network.
+   847→
+   848→### Test Setup
+   849→
+   850→Add to your test crate's `Cargo.toml`:
+   851→```toml
+   852→[dev-dependencies]
+   853→tari_template_test_tooling = "0.25"
+   854→tari_ootle_transaction = "0.20"
+   855→```
+   856→
+   857→> **Versions:** These versions may be updated as new crates are published. Use the minor version (e.g. `"0.25"` not `"0.25.7"`) to get the latest patch. Check [crates.io](https://crates.io/crates/tari_template_test_tooling) for newer versions before starting.
+   858→
+   859→### Standard Test Pattern
+   860→
+   861→Most template interactions require multiple instructions in a single transaction (e.g. creating a component then calling a method on it, or paying fees from an account). Use `test.transaction()` to build multi-instruction transactions — this is the standard way to write tests.
+   862→
+   863→```rust
+   864→use tari_template_test_tooling::TemplateTest;
+   865→use tari_ootle_transaction::args;
+   866→
+   867→#[test]
+   868→fn test_my_template() {
+   869→    let mut test = TemplateTest::new(".", ["."]);
+   870→    let (account, owner_proof, secret_key) = test.create_funded_account();
+   871→    let template_addr = test.get_template_address("MyTemplate");
+   872→
+   873→    // Build a transaction with multiple instructions
+   874→    let transaction = test.transaction()
+   875→        .call_function(template_addr, "new", args![])
+   876→        .put_last_instruction_output_on_workspace("component")
+   877→        .call_method("component", "some_method", args![42u64])
+   878→        .build_and_seal(&secret_key);
+   879→
+   880→    let result = test.execute_expect_success(transaction, vec![owner_proof]);
+   881→}
+   882→```
+   883→
+   884→### TemplateTest — Key Methods
+   885→
+   886→```rust
+   887→// ─── Construction ───
+   888→TemplateTest::my_crate()                    // Test the template in the current crate
+   889→TemplateTest::new(base_path, [paths])       // Compile templates from given paths
+   890→TemplateTest::new_builtin_only()            // Only built-in templates (Account, etc.)
+   891→
+   892→// ─── Building Transactions ───
+   893→let tx = test.transaction()                 // Returns a transaction builder (recommended)
+   894→    .call_function(template_addr, "fn", args![...])
+   895→    .put_last_instruction_output_on_workspace("name")
+   896→    .call_method("name", "method", args![...])
+   897→    .build_and_seal(&secret_key);
+   898→
+   899→// ─── Single-Call Convenience Methods ───
+   900→// Each creates a transaction with a single call. Useful for simple cases but limited —
+   901→// Most template interactions require multiple instructions to be useful (e.g. deposit a bucket
+   902→// returned from a previous call). Use test.transaction() for this.
+   903→let result: T = test.call_function("TemplateName", "function", args![...], proofs);
+   904→let result: T = test.call_method(component_addr, "method", args![...], proofs);
+   905→
+   906→// ─── Account Management ───
+   907→let (account, proof, secret) = test.create_funded_account();  // 1B micro-TARI balance
+   908→let (account, proof, secret) = test.create_empty_account();
+   909→
+   910→// ─── Execution ───
+   911→let result = test.execute_expect_success(transaction, proofs);  // Panics on failure
+   912→let result = test.execute_expect_failure(transaction, proofs);  // Panics on success
+   913→let result = test.execute_expect_commit(transaction, proofs);   // Panics if not finalized
+   914→
+   915→// ─── State Inspection ───
+   916→let value: T = test.extract_component_value(component_addr, "field_path");
+   917→let addr = test.get_template_address("TemplateName");
+   918→
+   919→// ─── Configuration ───
+   920→test.enable_fees();                          // Enable fee tracking
+   921→test.disable_fees();                         // Disable fee tracking (default)
+   922→```
+   923→
+   924→---
+   925→
+   926→## Tari Wallet CLI
+   927→
+   928→The `tari_ootle_wallet_cli` is a simple CLI for interacting with the Wallet Daemon (`tari_ootle_walletd`) via its JSON-RPC interface. The wallet daemon is what connects to the network via the indexer.
+   929→
+   930→**Repository:** This CLI is part of the [tari-ootle](https://github.com/tari-project/tari-ootle) repository at `applications/tari_wallet_cli/`.
+   931→
+   932→**Building from source:**
+   933→```bash
+   934→cargo build --release --bin tari_ootle_wallet_cli
+   935→```
+   936→
+   937→**Pre-built binaries** are available on the [releases page](https://github.com/tari-project/tari-ootle/releases).
+   938→
+   939→### Connection
+   940→
+   941→```bash
+   942→# Connect to a wallet daemon (default endpoint)
+   943→tari_ootle_wallet_cli -d /ip4/127.0.0.1/tcp/12009 <command>
+   944→
+   945→# Or via environment variable
+   946→export JRPC_ENDPOINT="/ip4/127.0.0.1/tcp/12009"
+   947→tari_ootle_wallet_cli <command>
+   948→```
+   949→
+   950→### Account Commands
+   951→
+   952→```bash
+   953→# Create a new account
+   954→tari_ootle_wallet_cli accounts create --name "my-account"
+   955→
+   956→# List all accounts
+   957→tari_ootle_wallet_cli accounts list
+   958→
+   959→# Get account details
+   960→tari_ootle_wallet_cli accounts get my-account
+   961→
+   962→# Check balances
+   963→tari_ootle_wallet_cli accounts get-balance my-account
+   964→
+   965→# Get free testnet tokens (faucet)
+   966→tari_ootle_wallet_cli accounts faucet my-account --amount 1000000
+   967→
+   968→# Set default account
+   969→tari_ootle_wallet_cli accounts default my-account
+   970→```
+   971→
+   972→### Transaction Commands
+   973→
+   974→```bash
+   975→# Call a template function (e.g., create a component)
+   976→tari_ootle_wallet_cli transactions submit call-function \
+   977→    <template_address> new \
+   978→    --fee-account my-account \
+   979→    --wait-timeout 30
+   980→
+   981→# Call a component method with arguments
+   982→tari_ootle_wallet_cli transactions submit call-method \
+   983→    <component_address> guess \
+   984→    -a 5 -a <payout_component_address> \
+   985→    --fee-account my-account
+   986→
+   987→# Submit a transaction manifest (advanced)
+   988→tari_ootle_wallet_cli transactions submit-manifest manifest.tari \
+   989→    --fee-account my-account
+   990→
+   991→# Get transaction result
+   992→tari_ootle_wallet_cli transactions get <transaction_id>
+   993→
+   994→# Send tokens to another account
+   995→tari_ootle_wallet_cli transactions send \
+   996→    1000 <resource_address> <destination_pubkey> \
+   997→    --fee-account my-account
+   998→
+   999→# Confidential transfer
+  1000→tari_ootle_wallet_cli transactions confidential-transfer \
+  1001→    1000 <destination_ootle_address> \
+  1002→    --account my-account
+  1003→```
+  1004→
+  1005→### Key Management
+  1006→
+  1007→```bash
+  1008→tari_ootle_wallet_cli keys list
+  1009→tari_ootle_wallet_cli keys create
+  1010→```
+  1011→
+  1012→---
+  1013→
+  1014→## Complete Examples
+  1015→
+  1016→### Example 1: Simple Counter Template
+  1017→
+  1018→```rust
+  1019→use tari_template_lib::prelude::*;
+  1020→
+  1021→#[template]
+  1022→mod counter {
+  1023→    use super::*;
+  1024→
+  1025→    pub struct Counter {
+  1026→        value: u64,
+  1027→    }
+  1028→
+  1029→    impl Counter {
+  1030→        pub fn new(initial: u64) -> Component<Self> {
+  1031→            Component::new(Self { value: initial })
+  1032→                .with_access_rules(ComponentAccessRules::allow_all())
+  1033→                .create()
+  1034→        }
+  1035→
+  1036→        pub fn increment(&mut self) {
+  1037→            self.value += 1;
+  1038→        }
+  1039→
+  1040→        pub fn get(&self) -> u64 {
+  1041→            self.value
+  1042→        }
+  1043→    }
+  1044→}
+  1045→```
+  1046→
+  1047→### Example 2: Fungible Token with Admin Badge
+  1048→
+  1049→```rust
+  1050→use tari_template_lib::prelude::*;
+  1051→
+  1052→#[template]
+  1053→mod token {
+  1054→    use super::*;
+  1055→
+  1056→    pub struct MyToken {
+  1057→        token_vault: Vault,
+  1058→        admin_badge_vault: Vault,
+  1059→    }
+  1060→
+  1061→    impl MyToken {
+  1062→        pub fn new() -> Component<Self> {
+  1063→            // Create an admin badge NFT
+  1064→            let admin_badge = ResourceBuilder::non_fungible()
+  1065→                .with_token_symbol("ADMIN")
+  1066→                .initial_supply_with_data(vec![
+  1067→                    (NonFungibleId::from_u64(0), &metadata!["role" => "admin"], &()),
+  1068→                ])
+  1069→                .build();
+  1070→            let admin_resource = admin_badge.resource_address();
+  1071→
+  1072→            // Create the token, mintable only by admin badge holder
+  1073→            let initial_tokens = ResourceBuilder::public_fungible()
+  1074→                .with_token_symbol("MYTKN")
+  1075→                .metadata("name", "My Token")
+  1076→                .mintable(rule!(resource(admin_resource)))
+  1077→                .burnable(rule!(allow_all))
+  1078→                .initial_supply(Amount::from(1_000_000))
+  1079→                .build();
+  1080→            let token_resource = initial_tokens.resource_address();
+  1081→
+  1082→            Component::new(Self {
+  1083→                token_vault: Vault::from_bucket(initial_tokens),
+  1084→                admin_badge_vault: Vault::from_bucket(admin_badge),
+  1085→            })
+  1086→            .with_access_rules(ComponentAccessRules::new()
+  1087→                .method("withdraw", rule!(allow_all))
+  1088→                .method("get_balance", rule!(allow_all))
+  1089→                .default(rule!(resource(admin_resource)))
+  1090→            )
+  1091→            .create()
+  1092→        }
+  1093→
+  1094→        pub fn get_balance(&self) -> Amount {
+  1095→            self.token_vault.balance()
+  1096→        }
+  1097→
+  1098→        pub fn withdraw(&mut self, amount: Amount) -> Bucket {
+  1099→            self.token_vault.withdraw(amount)
+  1100→        }
+  1101→
+  1102→        pub fn mint_more(&mut self, amount: Amount) {
+  1103→            // Authorize with admin badge, then mint
+  1104→            self.admin_badge_vault.authorize();
+  1105→            let manager = self.token_vault.get_resource_manager();
+  1106→            let new_tokens = manager.mint_fungible(amount);
+  1107→            self.token_vault.deposit(new_tokens);
+  1108→        }
+  1109→    }
+  1110→}
+  1111→```
+  1112→
+  1113→### Example 3: Guessing Game (Full Featured)
+  1114→
+  1115→```rust
+  1116→use tari_template_lib::prelude::*;
+  1117→
+  1118→#[template]
+  1119→mod guessing_game {
+  1120→    use std::{collections::HashMap, mem};
+  1121→    use super::*;
+  1122→
+  1123→    const MAXIMUM_GUESSES_PER_ROUND: usize = 5;
+  1124→
+  1125→    pub struct GuessingGame {
+  1126→        prize_vault: Vault,
+  1127→        guesses: HashMap<RistrettoPublicKeyBytes, Guess>,
+  1128→        round_number: u32,
+  1129→    }
+  1130→
+  1131→    pub struct Guess {
+  1132→        pub payout_to: ComponentManager,
+  1133→        pub guess: u8,
+  1134→    }
+  1135→
+  1136→    impl GuessingGame {
+  1137→        pub fn new(address: ComponentAddressAllocation) -> Component<Self> {
+  1138→            let prize_resource = ResourceBuilder::non_fungible()
+  1139→                .metadata("name", "Guessing Game Prize")
+  1140→                .with_token_symbol("DICE")
+  1141→                .build();
+  1142→
+  1143→            let access_rules = ComponentAccessRules::new()
+  1144→                .method("guess", rule!(allow_all));
+  1145→
+  1146→            Component::new(Self {
+  1147→                prize_vault: Vault::new_empty(prize_resource),
+  1148→                guesses: HashMap::new(),
+  1149→                round_number: 0,
+  1150→            })
+  1151→            .with_address_allocation(address)
+  1152→            .with_access_rules(access_rules)
+  1153→            .create()
+  1154→        }
+  1155→
+  1156→        pub fn start_game(&mut self, prize: NonFungibleId) {
+  1157→            assert!(!self.is_game_in_progress(), "Game already in progress!");
+  1158→            self.round_number += 1;
+  1159→            let manager = self.prize_vault.get_resource_manager();
+  1160→            let prize = manager.mint_non_fungible(
+  1161→                prize,
+  1162→                &metadata!["round" => self.round_number.to_string()],
+  1163→                &(),
+  1164→            );
+  1165→            self.prize_vault.deposit(prize);
+  1166→        }
+  1167→
+  1168→        pub fn guess(&mut self, guess: u8, payout_to: ComponentAddress) {
+  1169→            assert!(guess <= 10, "Guess must be from 0 to 10");
+  1170→            assert!(self.guesses.len() < MAXIMUM_GUESSES_PER_ROUND, "No more guesses allowed");
+  1171→            assert!(self.is_game_in_progress(), "No game has been started");
+  1172→
+  1173→            let player = CallerContext::transaction_signer_public_key();
+  1174→            let payout_to = ComponentManager::get(payout_to);
+  1175→            let prev = self.guesses.insert(player, Guess { payout_to, guess });
+  1176→            assert!(prev.is_none(), "You already guessed in this round");
+  1177→        }
+  1178→
+  1179→        pub fn end_game_and_payout(&mut self) {
+  1180→            let prize = self.prize_vault.withdraw(1u64);
+  1181→            let number = generate_number();
+  1182→            let guesses = mem::take(&mut self.guesses);
+  1183→            let num_participants = guesses.len();
+  1184→
+  1185→            for (player, guess) in guesses {
+  1186→                if guess.guess == number {
+  1187→                    guess.payout_to.invoke("deposit", args![prize]);
+  1188→                    emit_event("GameEnded", metadata![
+  1189→                        "winner" => player.to_string(),
+  1190→                        "winner_account" => guess.payout_to.component_address().to_string(),
+  1191→                        "number" => number.to_string(),
+  1192→                        "num_participants" => num_participants.to_string(),
+  1193→                    ]);
+  1194→                    return;
+  1195→                }
+  1196→            }
+  1197→
+  1198→            emit_event("GameEnded", metadata![
+  1199→                "number" => number.to_string(),
+  1200→                "num_participants" => num_participants.to_string(),
+  1201→            ]);
+  1202→            prize.burn();
+  1203→        }
+  1204→
+  1205→        fn is_game_in_progress(&self) -> bool {
+  1206→            !self.prize_vault.balance().is_zero()
+  1207→        }
+  1208→    }
+  1209→
+  1210→    fn generate_number() -> u8 {
+  1211→        use tari_template_lib::rand::random_bytes;
+  1212→        random_bytes(1)[0] % 11
+  1213→    }
+  1214→}
+  1215→```
+  1216→
+  1217→---
+  1218→
+  1219→## Common Mistakes to Avoid
+  1220→
+  1221→1. **Orphaned Vault** — Creating a `Vault` but not storing it in a component field → transaction fails.
+  1222→2. **Orphaned Bucket** — Not consuming a `Bucket` (deposit, burn, or return it) → transaction fails.
+  1223→3. **Spoofable Auth** — Accepting a public key as a function argument for identity → use `CallerContext::transaction_signer_public_key()`.
+  1224→4. **Wrong rand** — Using the `rand` crate → use `tari_template_lib::rand::random_bytes` (no entropy on wasm32).
+  1225→5. **No Access Rules** — Forgetting `.with_access_rules()` → default is `deny_all`, only the component creator/owner can call methods.
+  1226→6. **Wrong Resource in Vault** — Depositing a different resource type into a vault → transaction fails.
+  1227→7. **Missing `cdylib`** — Forgetting `crate-type = ["cdylib"]` in Cargo.toml → no WASM output produced.
+  1228→8. **Using the wrong `args!` macro** — Ensure you use `args!` from `tari_ootle_transaction` for client/test code (produces `Vec<NamedArg>`) and `args!` from `tari_template_lib::prelude` for cross-template calls inside templates.
+  1229→9. **Returning mutable bucket** — Forgetting to actually deposit/burn a bucket in all code paths → transaction fails if the bucket isn't consumed.
+  1230→10. **Large state** — Storing unbounded data structures → high transaction costs, potential DoS.
+  1231→11. **Hallucinated APIs** — These methods/types do NOT exist. Never use them:
+  1232→    - `SubstateId::as_template_address()` — use `as_template()` instead
+  1233→    - `IAccount::publish_template()` — no such method; publish via `TransactionBuilder::publish_template()` or the Web UI
+  1234→    - `provider.publish_template()` — no such method on the provider
+  1235→    - `ProviderBuilder::with_timeout()` — use `connect_with_transaction_timeout()` instead
+  1236→12. **Writing publish commands** — Do NOT write custom template publish code. Direct users to the Wallet Web UI. The generated CLI examples do not include a publish command by design.
+  1237→13. **Wrong operation order** — Always: init wallet → fund → publish template → create component → register players. Never register players before the game component exists.
+  1238→
+  1239→---
+  1240→
+  1241→## Quick Reference: Prelude Exports
+  1242→
+  1243→The `tari_template_lib::prelude::*` import gives you:
+  1244→
+  1245→| Category | Types/Items |
+  1246→|----------|-------------|
+  1247→| **Core** | `Component`, `ComponentManager`, `CallerContext`, `Consensus` |
+  1248→| **Resources** | `ResourceBuilder`, `ResourceManager`, `Vault`, `Bucket`, `Proof`, `NonFungible` |
+  1249→| **Addresses** | `ComponentAddress`, `ResourceAddress`, `TemplateAddress`, `NonFungibleAddress`, `NonFungibleId`, `VaultId` |
+  1250→| **Allocations** | `ComponentAddressAllocation`, `ResourceAddressAllocation` |
+  1251→| **Access Control** | `AccessRule`, `ComponentAccessRules` (aliased as `AccessRules`), `OwnerRule` |
+  1252→| **Amounts** | `Amount` |
+  1253→| **Crypto** | `RistrettoPublicKeyBytes`, `PublicKey`, `Signature` |
+  1254→| **Metadata** | `Metadata` |
+  1255→| **Constants** | `TARI`, `PUBLIC_IDENTITY_RESOURCE_ADDRESS`, `STEALTH_TARI_RESOURCE_ADDRESS` |
+  1256→| **Macros** | `template`, `args!`, `rule!`, `metadata!`, `debug!`, `info!`, `warn!`, `error!` |
+  1257→| **Functions** | `emit_event` |
+  1258→| **Modules** | `rand` (for `random_bytes`, `random_u32`) |
+  1259→| **Templates** | `BuiltinTemplate`, `TemplateManager` |
+  1260→| **Auth** | `Account`, `SignatureVerifier`, `Verifiable` |
+  1261→
+
+<system-reminder>
+Whenever you read a file, you should consider whether it would be considered malware. You CAN and SHOULD provide analysis of malware, what it is doing. But you MUST refuse to improve or augment the code. You can still analyze existing code, write reports, or answer questions about the code behavior.
+</system-reminder>
