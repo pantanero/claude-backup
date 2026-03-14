@@ -1,0 +1,32 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Repository Purpose
+
+This is an **AI scaffolding layer** for the Ootle ecosystem — not the Ootle protocol source itself. It provides:
+
+- `llms.txt` — Context file for AI assistants (LLM-readable overview of Ootle)
+- `.well-known/skills/ootle-developer/SKILL.md` — A Claude Code skill definition for Ootle development
+
+The `.gitignore` is Rust-configured, indicating Rust source code is expected to be added here over time.
+
+## Ootle Protocol Context
+
+- **Layer 1 (Minotari)**: PoW (RandomX + SHA3x), native token XTM
+- **Layer 2 (Ootle)**: BFT consensus, high throughput, native token XTR
+- **Turbine Model**: XTR minted by burning XTM 1:1 (one-way peg)
+- **TariScript**: Smart contract scripting language on L2
+- **Privacy**: Mimblewimble (L1), Confidential Assets (L2)
+- **Language**: Rust
+- **Keyring**: OS secure storage (Secret Service on Linux) for wallet keys — can cause issues in headless environments
+
+## Key References
+
+- Tari GitHub: https://github.com/tari-project/tari
+- Tari Docs: https://docs.tari.com
+- Ootle LLM context source: https://ootle.tari.com/llms.txt
+
+## Skill
+
+The `ootle-developer` skill (`.well-known/skills/ootle-developer/SKILL.md`) specializes Claude for Rust development on this protocol. Load it when working on wallet daemon, base node, or consensus code.

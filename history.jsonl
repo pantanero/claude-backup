@@ -1,0 +1,62 @@
+{"display":"/init","pastedContents":{},"timestamp":1773102137346,"project":"/home/lmpp/Desktop/workbench/ootlelab","sessionId":"d640925d-a4b6-423f-990a-d0ae9c949263"}
+{"display":"can you build a skill based on this (https://ootle.tari.com/.well-known/skills/claude-code/SKILL.md): Tari Ootle development instructions for Claude Code","pastedContents":{},"timestamp":1773102328693,"project":"/home/lmpp/Desktop/workbench/ootlelab","sessionId":"d640925d-a4b6-423f-990a-d0ae9c949263"}
+{"display":"what is meta key in keyboard?","pastedContents":{},"timestamp":1773102511539,"project":"/home/lmpp/Desktop/workbench/ootlelab","sessionId":"5f959a12-9533-461c-a0d9-28dd5cd13cc3"}
+{"display":"can skills in claude be applied to project or are applied to user?","pastedContents":{},"timestamp":1773102619833,"project":"/home/lmpp/Desktop/workbench/ootlelab","sessionId":"5f959a12-9533-461c-a0d9-28dd5cd13cc3"}
+{"display":"Should the contents of this https://ootle.tari.com/llms.txt be added to CLAUDE.md file?","pastedContents":{},"timestamp":1773103151341,"project":"/home/lmpp/Desktop/workbench/ootlelab","sessionId":"d640925d-a4b6-423f-990a-d0ae9c949263"}
+{"display":"yes","pastedContents":{},"timestamp":1773103212404,"project":"/home/lmpp/Desktop/workbench/ootlelab","sessionId":"d640925d-a4b6-423f-990a-d0ae9c949263"}
+{"display":"/hooks","pastedContents":{},"timestamp":1773103369612,"project":"/home/lmpp/Desktop/workbench/ootlelab","sessionId":"d640925d-a4b6-423f-990a-d0ae9c949263"}
+{"display":"/diff","pastedContents":{},"timestamp":1773103423250,"project":"/home/lmpp/Desktop/workbench/ootlelab","sessionId":"d640925d-a4b6-423f-990a-d0ae9c949263"}
+{"display":"/ide","pastedContents":{},"timestamp":1773103461438,"project":"/home/lmpp/Desktop/workbench/ootlelab","sessionId":"d640925d-a4b6-423f-990a-d0ae9c949263"}
+{"display":"/ide","pastedContents":{},"timestamp":1773103480521,"project":"/home/lmpp/Desktop/workbench/ootlelab","sessionId":"5f959a12-9533-461c-a0d9-28dd5cd13cc3"}
+{"display":"/context","pastedContents":{},"timestamp":1773103490238,"project":"/home/lmpp/Desktop/workbench/ootlelab","sessionId":"5f959a12-9533-461c-a0d9-28dd5cd13cc3"}
+{"display":"/exit","pastedContents":{},"timestamp":1773103546084,"project":"/home/lmpp/Desktop/workbench/ootlelab","sessionId":"5f959a12-9533-461c-a0d9-28dd5cd13cc3"}
+{"display":"exit","pastedContents":{},"timestamp":1773103551866,"project":"/home/lmpp/Desktop/workbench/ootlelab","sessionId":"d640925d-a4b6-423f-990a-d0ae9c949263"}
+{"display":"stage current changes and submit to github build a commit message","pastedContents":{},"timestamp":1773103598563,"project":"/home/lmpp/Desktop/workbench/ootlelab","sessionId":"bfa35907-111e-4b50-a189-0727c3e1ce53"}
+{"display":"quit","pastedContents":{},"timestamp":1773103678635,"project":"/home/lmpp/Desktop/workbench/ootlelab","sessionId":"bfa35907-111e-4b50-a189-0727c3e1ce53"}
+{"display":"/article-writing","pastedContents":{},"timestamp":1773420022202,"project":"/home/lmpp/Desktop/workbench","sessionId":"3da5f08e-6785-45a7-9ac3-6ad2d610ba02"}
+{"display":"i want to build a /commit-push-pr globally available command that executes github Commit, push and open a pr towards main branc","pastedContents":{},"timestamp":1773421293101,"project":"/home/lmpp/Desktop/workbench","sessionId":"3da5f08e-6785-45a7-9ac3-6ad2d610ba02"}
+{"display":"it should be available as /command inside claude CLI","pastedContents":{},"timestamp":1773421390361,"project":"/home/lmpp/Desktop/workbench","sessionId":"3da5f08e-6785-45a7-9ac3-6ad2d610ba02"}
+{"display":"/statusline","pastedContents":{},"timestamp":1773421806880,"project":"/home/lmpp/Desktop/workbench","sessionId":"3da5f08e-6785-45a7-9ac3-6ad2d610ba02"}
+{"display":"i would like to have my status line also updated with the current context usage and current git branch","pastedContents":{},"timestamp":1773422707111,"project":"/home/lmpp/Desktop/workbench","sessionId":"3da5f08e-6785-45a7-9ac3-6ad2d610ba02"}
+{"display":" add also the current model in use","pastedContents":{},"timestamp":1773422818444,"project":"/home/lmpp/Desktop/workbench","sessionId":"3da5f08e-6785-45a7-9ac3-6ad2d610ba02"}
+{"display":"/config","pastedContents":{},"timestamp":1773422950053,"project":"/home/lmpp/Desktop/workbench","sessionId":"3da5f08e-6785-45a7-9ac3-6ad2d610ba02"}
+{"display":"/plugin","pastedContents":{},"timestamp":1773423078864,"project":"/home/lmpp/Desktop/workbench","sessionId":"3da5f08e-6785-45a7-9ac3-6ad2d610ba02"}
+{"display":"/plugin","pastedContents":{},"timestamp":1773423116261,"project":"/home/lmpp/Desktop/workbench","sessionId":"3da5f08e-6785-45a7-9ac3-6ad2d610ba02"}
+{"display":"/plugin","pastedContents":{},"timestamp":1773423255223,"project":"/home/lmpp/Desktop/workbench","sessionId":"3da5f08e-6785-45a7-9ac3-6ad2d610ba02"}
+{"display":"/reload-plugins","pastedContents":{},"timestamp":1773423296786,"project":"/home/lmpp/Desktop/workbench","sessionId":"3da5f08e-6785-45a7-9ac3-6ad2d610ba02"}
+{"display":"/plugin","pastedContents":{},"timestamp":1773423314629,"project":"/home/lmpp/Desktop/workbench","sessionId":"3da5f08e-6785-45a7-9ac3-6ad2d610ba02"}
+{"display":"/plugin","pastedContents":{},"timestamp":1773423337397,"project":"/home/lmpp/Desktop/workbench","sessionId":"3da5f08e-6785-45a7-9ac3-6ad2d610ba02"}
+{"display":"/plugin","pastedContents":{},"timestamp":1773423364054,"project":"/home/lmpp/Desktop/workbench","sessionId":"3da5f08e-6785-45a7-9ac3-6ad2d610ba02"}
+{"display":" Invalid MCP server config for 'github': Missing environment variables: GITHUB_PERSONAL_ACCESS_TOKEN -> How to solve","pastedContents":{},"timestamp":1773423390022,"project":"/home/lmpp/Desktop/workbench","sessionId":"3da5f08e-6785-45a7-9ac3-6ad2d610ba02"}
+{"display":"where can i collet a personal github personal access token within github.com user area?","pastedContents":{},"timestamp":1773423541593,"project":"/home/lmpp/Desktop/workbench","sessionId":"3da5f08e-6785-45a7-9ac3-6ad2d610ba02"}
+{"display":"in ubuntu which is the file to edit the shell profile?","pastedContents":{},"timestamp":1773423776678,"project":"/home/lmpp/Desktop/workbench","sessionId":"3da5f08e-6785-45a7-9ac3-6ad2d610ba02"}
+{"display":"i want exit and later resume this session how can i do it?","pastedContents":{},"timestamp":1773424041336,"project":"/home/lmpp/Desktop/workbench","sessionId":"3da5f08e-6785-45a7-9ac3-6ad2d610ba02"}
+{"display":"/sessions alias github-setup","pastedContents":{},"timestamp":1773424096427,"project":"/home/lmpp/Desktop/workbench","sessionId":"3da5f08e-6785-45a7-9ac3-6ad2d610ba02"}
+{"display":"/sessions list","pastedContents":{},"timestamp":1773424121609,"project":"/home/lmpp/Desktop/workbench","sessionId":"3da5f08e-6785-45a7-9ac3-6ad2d610ba02"}
+{"display":"/sessions alias a1b2c3d4 github-setup","pastedContents":{},"timestamp":1773424142444,"project":"/home/lmpp/Desktop/workbench","sessionId":"3da5f08e-6785-45a7-9ac3-6ad2d610ba02"}
+{"display":"exit","pastedContents":{},"timestamp":1773424162113,"project":"/home/lmpp/Desktop/workbench","sessionId":"3da5f08e-6785-45a7-9ac3-6ad2d610ba02"}
+{"display":"/sessions list","pastedContents":{},"timestamp":1773424207638,"project":"/home/lmpp/Desktop/workbench","sessionId":"18690a0e-2bf5-4254-b720-450b8115cf50"}
+{"display":"load a previous session","pastedContents":{},"timestamp":1773424235528,"project":"/home/lmpp/Desktop/workbench","sessionId":"18690a0e-2bf5-4254-b720-450b8115cf50"}
+{"display":"/reload-plugins","pastedContents":{},"timestamp":1773424307937,"project":"/home/lmpp/Desktop/workbench","sessionId":"ac33874b-8864-4f17-a6c1-6cd89c442f08"}
+{"display":"/plugins","pastedContents":{},"timestamp":1773424324678,"project":"/home/lmpp/Desktop/workbench","sessionId":"ac33874b-8864-4f17-a6c1-6cd89c442f08"}
+{"display":"/reload-plugins","pastedContents":{},"timestamp":1773424358674,"project":"/home/lmpp/Desktop/workbench","sessionId":"ac33874b-8864-4f17-a6c1-6cd89c442f08"}
+{"display":"/plugins","pastedContents":{},"timestamp":1773424366906,"project":"/home/lmpp/Desktop/workbench","sessionId":"ac33874b-8864-4f17-a6c1-6cd89c442f08"}
+{"display":"/plugin","pastedContents":{},"timestamp":1773424463523,"project":"/home/lmpp/Desktop/workbench","sessionId":"1acc49ed-44b6-4dd4-a572-26b1de10dc6a"}
+{"display":"/status","pastedContents":{},"timestamp":1773425465187,"project":"/home/lmpp/Desktop/workbench","sessionId":"18690a0e-2bf5-4254-b720-450b8115cf50"}
+{"display":"i would like to update the statusline for the followig example > _ [\"Model Name] 📁 \"last folder name\" | 🌿 \"github branch\"  █████████░░░░░░░░░ 42% | $0.08 | 🕐 \"session time\"","pastedContents":{},"timestamp":1773425812879,"project":"/home/lmpp/Desktop/workbench","sessionId":"ac33874b-8864-4f17-a6c1-6cd89c442f08"}
+{"display":"which are the available list of spinner verbs inside claude?","pastedContents":{},"timestamp":1773426015884,"project":"/home/lmpp/Desktop/workbench","sessionId":"ac33874b-8864-4f17-a6c1-6cd89c442f08"}
+{"display":"would like to see the available ones","pastedContents":{},"timestamp":1773426083002,"project":"/home/lmpp/Desktop/workbench","sessionId":"ac33874b-8864-4f17-a6c1-6cd89c442f08"}
+{"display":"no","pastedContents":{},"timestamp":1773426169774,"project":"/home/lmpp/Desktop/workbench","sessionId":"ac33874b-8864-4f17-a6c1-6cd89c442f08"}
+{"display":"/tasks","pastedContents":{},"timestamp":1773426412841,"project":"/home/lmpp/Desktop/workbench","sessionId":"ac33874b-8864-4f17-a6c1-6cd89c442f08"}
+{"display":"exit","pastedContents":{},"timestamp":1773426499869,"project":"/home/lmpp/Desktop/workbench","sessionId":"ac33874b-8864-4f17-a6c1-6cd89c442f08"}
+{"display":"Explain me a workflow on using git worktrees? which are the steps and examples?","pastedContents":{},"timestamp":1773426558192,"project":"/home/lmpp/Desktop/workbench","sessionId":"18690a0e-2bf5-4254-b720-450b8115cf50"}
+{"display":"where is setup in claude configs the isolation?","pastedContents":{},"timestamp":1773426876645,"project":"/home/lmpp/Desktop/workbench","sessionId":"18690a0e-2bf5-4254-b720-450b8115cf50"}
+{"display":"how to set up a worktree-isolated agent task for this current project?","pastedContents":{},"timestamp":1773427021238,"project":"/home/lmpp/Desktop/workbench/ootlelab","sessionId":"1e8f5dd0-6f07-447a-85cf-6b75afd519a3"}
+{"display":"where is the configuration of /statusline ?","pastedContents":{},"timestamp":1773444836771,"project":"/home/lmpp/Desktop/workbench","sessionId":"18690a0e-2bf5-4254-b720-450b8115cf50"}
+{"display":"/commit-commands:commit-push-pr using ~/claude-back as start point","pastedContents":{},"timestamp":1773446270472,"project":"/home/lmpp","sessionId":"7e37cca0-64ce-49ae-8905-be9b2740ca46"}
+{"display":"!cd ~/claude-backup","pastedContents":{},"timestamp":1773446295269,"project":"/home/lmpp","sessionId":"7e37cca0-64ce-49ae-8905-be9b2740ca46"}
+{"display":"/commit-commands:commit-push-pr","pastedContents":{},"timestamp":1773446307073,"project":"/home/lmpp","sessionId":"7e37cca0-64ce-49ae-8905-be9b2740ca46"}
+{"display":"2","pastedContents":{},"timestamp":1773446350572,"project":"/home/lmpp","sessionId":"7e37cca0-64ce-49ae-8905-be9b2740ca46"}
+{"display":"exit","pastedContents":{},"timestamp":1773446379016,"project":"/home/lmpp/Desktop/workbench","sessionId":"1acc49ed-44b6-4dd4-a572-26b1de10dc6a"}
+{"display":"i want to push last commit to remote","pastedContents":{},"timestamp":1773446497599,"project":"/home/lmpp","sessionId":"7e37cca0-64ce-49ae-8905-be9b2740ca46"}
+{"display":"use ssh keys instead","pastedContents":{},"timestamp":1773446556111,"project":"/home/lmpp","sessionId":"7e37cca0-64ce-49ae-8905-be9b2740ca46"}

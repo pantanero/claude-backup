@@ -1,0 +1,95 @@
+{
+  "version": 2,
+  "plugins": {
+    "context7@claude-plugins-official": [
+      {
+        "scope": "user",
+        "installPath": "/home/lmpp/.claude/plugins/cache/claude-plugins-official/context7/d5c15b861cd2",
+        "version": "d5c15b861cd2",
+        "installedAt": "2026-03-13T17:31:43.159Z",
+        "lastUpdated": "2026-03-13T23:57:54.424Z",
+        "gitCommitSha": "b36fd4b753018b0b340803579399992a32e43502"
+      }
+    ],
+    "frontend-design@claude-plugins-official": [
+      {
+        "scope": "user",
+        "installPath": "/home/lmpp/.claude/plugins/cache/claude-plugins-official/frontend-design/d5c15b861cd2",
+        "version": "d5c15b861cd2",
+        "installedAt": "2026-03-13T17:34:02.546Z",
+        "lastUpdated": "2026-03-13T23:57:54.427Z",
+        "gitCommitSha": "b36fd4b753018b0b340803579399992a32e43502"
+      }
+    ],
+    "code-simplifier@claude-plugins-official": [
+      {
+        "scope": "user",
+        "installPath": "/home/lmpp/.claude/plugins/cache/claude-plugins-official/code-simplifier/1.0.0",
+        "version": "1.0.0",
+        "installedAt": "2026-03-13T17:34:02.579Z",
+        "lastUpdated": "2026-03-13T17:34:02.579Z",
+        "gitCommitSha": "b36fd4b753018b0b340803579399992a32e43502"
+      }
+    ],
+    "feature-dev@claude-plugins-official": [
+      {
+        "scope": "user",
+        "installPath": "/home/lmpp/.claude/plugins/cache/claude-plugins-official/feature-dev/d5c15b861cd2",
+        "version": "d5c15b861cd2",
+        "installedAt": "2026-03-13T17:34:02.595Z",
+        "lastUpdated": "2026-03-13T23:57:54.428Z",
+        "gitCommitSha": "b36fd4b753018b0b340803579399992a32e43502"
+      }
+    ],
+    "playwright@claude-plugins-official": [
+      {
+        "scope": "user",
+        "installPath": "/home/lmpp/.claude/plugins/cache/claude-plugins-official/playwright/d5c15b861cd2",
+        "version": "d5c15b861cd2",
+        "installedAt": "2026-03-13T17:34:02.606Z",
+        "lastUpdated": "2026-03-13T23:57:54.426Z",
+        "gitCommitSha": "b36fd4b753018b0b340803579399992a32e43502"
+      }
+    ],
+    "commit-commands@claude-plugins-official": [
+      {
+        "scope": "user",
+        "installPath": "/home/lmpp/.claude/plugins/cache/claude-plugins-official/commit-commands/d5c15b861cd2",
+        "version": "d5c15b861cd2",
+        "installedAt": "2026-03-13T17:34:02.629Z",
+        "lastUpdated": "2026-03-13T23:57:54.428Z",
+        "gitCommitSha": "b36fd4b753018b0b340803579399992a32e43502"
+      }
+    ],
+    "explanatory-output-style@claude-plugins-official": [
+      {
+        "scope": "user",
+        "installPath": "/home/lmpp/.claude/plugins/cache/claude-plugins-official/explanatory-output-style/d5c15b861cd2",
+        "version": "d5c15b861cd2",
+        "installedAt": "2026-03-13T17:34:02.646Z",
+        "lastUpdated": "2026-03-13T23:57:54.429Z",
+        "gitCommitSha": "b36fd4b753018b0b340803579399992a32e43502"
+      }
+    ],
+    "rust-analyzer-lsp@claude-plugins-official": [
+      {
+        "scope": "user",
+        "installPath": "/home/lmpp/.claude/plugins/cache/claude-plugins-official/rust-analyzer-lsp/1.0.0",
+        "version": "1.0.0",
+        "installedAt": "2026-03-13T17:34:02.664Z",
+        "lastUpdated": "2026-03-13T17:34:02.664Z",
+        "gitCommitSha": "b36fd4b753018b0b340803579399992a32e43502"
+      }
+    ],
+    "github@claude-plugins-official": [
+      {
+        "scope": "user",
+        "installPath": "/home/lmpp/.claude/plugins/cache/claude-plugins-official/github/d5c15b861cd2",
+        "version": "d5c15b861cd2",
+        "installedAt": "2026-03-13T17:52:30.083Z",
+        "lastUpdated": "2026-03-13T23:57:54.425Z",
+        "gitCommitSha": "b36fd4b753018b0b340803579399992a32e43502"
+      }
+    ]
+  }
+}

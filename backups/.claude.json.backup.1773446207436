@@ -1,0 +1,327 @@
+{
+  "numStartups": 8,
+  "installMethod": "native",
+  "autoUpdates": false,
+  "tipsHistory": {
+    "new-user-warmup": 7,
+    "plan-mode-for-complex-tasks": 1,
+    "memory-command": 2,
+    "theme-command": 2,
+    "status-line": 2,
+    "prompt-queue": 7,
+    "enter-to-steer-in-relatime": 2,
+    "todo-list": 2,
+    "default-permission-mode-config": 2,
+    "install-github-app": 2,
+    "install-slack-app": 2,
+    "double-esc-code-restore": 2,
+    "continue": 2,
+    "shift-tab": 2,
+    "image-paste": 2,
+    "web-app": 2,
+    "mobile-app": 2,
+    "shift-enter": 4,
+    "colorterm-truecolor": 4,
+    "color-when-multi-clauding": 6,
+    "custom-agents": 6,
+    "agent-flag": 6,
+    "feedback-command": 6
+  },
+  "cachedGrowthBookFeatures": {
+    "tengu_claudeai_mcp_connectors": true,
+    "tengu_event_sampling_config": {},
+    "tengu_frond_boric": {},
+    "tengu_log_segment_events": false,
+    "tengu_log_datadog_events": true,
+    "tengu_marble_anvil": true,
+    "tengu_tool_pear": false,
+    "tengu_scarf_coffee": false,
+    "tengu_kairos_cron": true,
+    "tengu_herring_clock": false,
+    "tengu_keybinding_customization_release": true,
+    "tengu_marble_whisper": true,
+    "tengu_amber_quartz": true,
+    "tengu_thinkback": false,
+    "tengu_cicada_nap_ms": 0,
+    "tengu_miraculo_the_bard": false,
+    "tengu_miraculo_the_bard2": false,
+    "tengu_paper_halyard": false,
+    "tengu_chomp_inflection": false,
+    "tengu_penguins_off": null,
+    "tengu_desktop_upsell": {
+      "enable_shortcut_tip": true,
+      "enable_startup_dialog": false
+    },
+    "tengu_marble_lantern_disabled": false,
+    "tengu_tangerine_ladder_boost": true,
+    "tengu_vscode_review_upsell": false,
+    "tengu_vscode_onboarding": false,
+    "tengu_quiet_fern": true,
+    "tengu_slate_ridge": true,
+    "tengu_pid_based_version_locking": true,
+    "tengu_quiet_hollow": true,
+    "tengu_granite_whisper": false,
+    "tengu_streaming_text": false,
+    "tengu-top-of-feed-tip": {
+      "tip": "",
+      "color": ""
+    },
+    "tengu_turtle_carbon": true,
+    "tengu_pr_status_cli": true,
+    "tengu_ccr_bridge": true,
+    "tengu_post_compact_survey": false,
+    "tengu_scratch": false,
+    "tengu_1p_event_batch_config": {
+      "scheduledDelayMillis": 10000,
+      "maxExportBatchSize": 400,
+      "maxQueueSize": 8192,
+      "path": "/api/event_logging/v2/batch"
+    },
+    "tengu_grey_wool": true,
+    "tengu_auto_mode_config": {
+      "enabled": "disabled",
+      "twoStageClassifier": true
+    },
+    "tengu_disable_bypass_permissions_mode": false,
+    "tengu_mcp_elicitation": true,
+    "tengu_immediate_model_command": false,
+    "tengu_glacier_2xr": false,
+    "tengu_basalt_3kr": false,
+    "tengu_swinburne_dune": true,
+    "tengu_coral_fern": false,
+    "tengu_summarize_tool_results": true,
+    "tengu_bergotte_lantern": false,
+    "tengu_sotto_voce": true,
+    "tengu_system_prompt_global_cache": true,
+    "tengu_streaming_tool_execution2": true,
+    "tengu_moth_copse": false,
+    "tengu_tool_search_unsupported_models": [
+      "haiku"
+    ],
+    "tengu_defer_all_bn4": false,
+    "tengu_fgts": false,
+    "tengu_tst_hint_m7r": false,
+    "tengu_attribution_header": true,
+    "tengu_prompt_cache_1h_config": {
+      "allowlist": [
+        "repl_main_thread*",
+        "sdk",
+        "auto_mode"
+      ]
+    },
+    "enhanced_telemetry_beta": false,
+    "tengu_pebble_leaf_prune": false,
+    "tengu_session_memory": false,
+    "tengu_satin_quoll": {},
+    "tengu_tool_input_aliasing": false,
+    "tengu_permission_explainer": true,
+    "tengu_destructive_command_warning": false,
+    "tengu_plan_mode_interview_phase": false,
+    "tengu_kairos_brief_config": {
+      "enable_slash_command": false
+    },
+    "tengu_toolref_defer_j8m": false,
+    "tengu_tight_weave": true,
+    "tengu_auto_background_agents": false,
+    "tengu_kairos_brief": false,
+    "tengu_orchid_trellis": false,
+    "tengu_marble_whisper2": true,
+    "tengu_hawthorn_steeple": false,
+    "tengu_amber_wren": {},
+    "tengu_chair_sermon": false,
+    "tengu_plum_vx3": true
+  },
+  "firstStartTime": "2026-03-09T23:44:57.984Z",
+  "opusProMigrationComplete": true,
+  "sonnet1m45MigrationComplete": true,
+  "userID": "b82c94ed5ba700fb19f44fed9dd7b84a901120bcd3076c3ccb4f9d6ff628d1a3",
+  "clientDataCache": {
+    "data": {},
+    "timestamp": 1773100020988
+  },
+  "penguinModeOrgEnabled": false,
+  "changelogLastFetched": 1773424198819,
+  "autoUpdatesProtectedForNative": true,
+  "oauthAccount": {
+    "accountUuid": "3a5e19b2-8234-4e00-be20-8c643f1c3f97",
+    "emailAddress": "lpalma@gmail.com",
+    "organizationUuid": "a70f3cc0-816b-4abe-bd04-98ddef1f8a5b",
+    "hasExtraUsageEnabled": false,
+    "billingType": "stripe_subscription",
+    "accountCreatedAt": "2026-03-09T23:27:20.063453Z",
+    "subscriptionCreatedAt": "2026-03-09T23:33:37.863449Z",
+    "displayName": "Luis",
+    "organizationRole": "admin",
+    "workspaceRole": null,
+    "organizationName": "lpalma@gmail.com's Organization"
+  },
+  "claudeCodeFirstTokenDate": "2026-03-09T23:46:39.684372Z",
+  "shiftEnterKeyBindingInstalled": true,
+  "hasCompletedOnboarding": true,
+  "lastOnboardingVersion": "2.1.71",
+  "projects": {
+    "/home/lmpp/Desktop/workbench/ootlelab": {
+      "allowedTools": [],
+      "mcpContextUris": [],
+      "mcpServers": {},
+      "enabledMcpjsonServers": [],
+      "disabledMcpjsonServers": [],
+      "hasTrustDialogAccepted": true,
+      "projectOnboardingSeenCount": 1,
+      "hasClaudeMdExternalIncludesApproved": false,
+      "hasClaudeMdExternalIncludesWarningShown": false,
+      "hasCompletedProjectOnboarding": true,
+      "lastCost": 0.06961145,
+      "lastAPIDuration": 24274,
+      "lastAPIDurationWithoutRetries": 24265,
+      "lastToolDuration": 2235,
+      "lastDuration": 111864,
+      "lastLinesAdded": 0,
+      "lastLinesRemoved": 0,
+      "lastTotalInputTokens": 58,
+      "lastTotalOutputTokens": 2148,
+      "lastTotalCacheCreationInputTokens": 32357,
+      "lastTotalCacheReadInputTokens": 183672,
+      "lastTotalWebSearchRequests": 0,
+      "lastFpsAverage": 5.74,
+      "lastFpsLow1Pct": 148.91,
+      "lastModelUsage": {
+        "claude-haiku-4-5-20251001": {
+          "inputTokens": 58,
+          "outputTokens": 2148,
+          "cacheReadInputTokens": 183672,
+          "cacheCreationInputTokens": 32357,
+          "webSearchRequests": 0,
+          "costUSD": 0.06961145
+        }
+      },
+      "lastSessionId": "bfa35907-111e-4b50-a189-0727c3e1ce53",
+      "lastSessionMetrics": {
+        "frame_duration_ms_count": 640,
+        "frame_duration_ms_min": 0.056055999993986916,
+        "frame_duration_ms_max": 10.767711000000418,
+        "frame_duration_ms_avg": 0.7661575515627399,
+        "frame_duration_ms_p50": 0.6267874999975902,
+        "frame_duration_ms_p95": 1.967420549999813,
+        "frame_duration_ms_p99": 6.606449970003891,
+        "pre_tool_hook_duration_ms_count": 9,
+        "pre_tool_hook_duration_ms_min": 0,
+        "pre_tool_hook_duration_ms_max": 0,
+        "pre_tool_hook_duration_ms_avg": 0,
+        "pre_tool_hook_duration_ms_p50": 0,
+        "pre_tool_hook_duration_ms_p95": 0,
+        "pre_tool_hook_duration_ms_p99": 0,
+        "hook_duration_ms_count": 2,
+        "hook_duration_ms_min": 0,
+        "hook_duration_ms_max": 0,
+        "hook_duration_ms_avg": 0,
+        "hook_duration_ms_p50": 0,
+        "hook_duration_ms_p95": 0,
+        "hook_duration_ms_p99": 0
+      }
+    },
+    "/home/lmpp/Desktop/workbench": {
+      "allowedTools": [],
+      "mcpContextUris": [],
+      "mcpServers": {},
+      "enabledMcpjsonServers": [],
+      "disabledMcpjsonServers": [],
+      "hasTrustDialogAccepted": true,
+      "projectOnboardingSeenCount": 1,
+      "hasClaudeMdExternalIncludesApproved": false,
+      "hasClaudeMdExternalIncludesWarningShown": false,
+      "lastCost": 0.1771537,
+      "lastAPIDuration": 80562,
+      "lastAPIDurationWithoutRetries": 80549,
+      "lastToolDuration": 55587,
+      "lastDuration": 2198021,
+      "lastLinesAdded": 72,
+      "lastLinesRemoved": 14,
+      "lastTotalInputTokens": 2533,
+      "lastTotalOutputTokens": 6461,
+      "lastTotalCacheCreationInputTokens": 32874,
+      "lastTotalCacheReadInputTokens": 402207,
+      "lastTotalWebSearchRequests": 1,
+      "lastFpsAverage": 1.17,
+      "lastFpsLow1Pct": 171.45,
+      "lastModelUsage": {
+        "claude-haiku-4-5-20251001": {
+          "inputTokens": 2526,
+          "outputTokens": 4195,
+          "cacheReadInputTokens": 376777,
+          "cacheCreationInputTokens": 23577,
+          "webSearchRequests": 1,
+          "costUSD": 0.10064995
+        },
+        "claude-sonnet-4-6": {
+          "inputTokens": 7,
+          "outputTokens": 2266,
+          "cacheReadInputTokens": 25430,
+          "cacheCreationInputTokens": 9297,
+          "webSearchRequests": 0,
+          "costUSD": 0.07650375
+        }
+      },
+      "lastSessionId": "ac33874b-8864-4f17-a6c1-6cd89c442f08",
+      "lastSessionMetrics": {
+        "frame_duration_ms_count": 2578,
+        "frame_duration_ms_min": 0.12138799999956973,
+        "frame_duration_ms_max": 87.86078700004146,
+        "frame_duration_ms_avg": 0.9770490306424003,
+        "frame_duration_ms_p50": 0.6951395000796765,
+        "frame_duration_ms_p95": 1.953911049851965,
+        "frame_duration_ms_p99": 6.334753770000388,
+        "hook_duration_ms_count": 6,
+        "hook_duration_ms_min": 0,
+        "hook_duration_ms_max": 130,
+        "hook_duration_ms_avg": 22.333333333333332,
+        "hook_duration_ms_p50": 1,
+        "hook_duration_ms_p95": 97.75,
+        "hook_duration_ms_p99": 123.55000000000003,
+        "pre_tool_hook_duration_ms_count": 11,
+        "pre_tool_hook_duration_ms_min": 0,
+        "pre_tool_hook_duration_ms_max": 1,
+        "pre_tool_hook_duration_ms_avg": 0.18181818181818182,
+        "pre_tool_hook_duration_ms_p50": 0,
+        "pre_tool_hook_duration_ms_p95": 1,
+        "pre_tool_hook_duration_ms_p99": 1
+      }
+    }
+  },
+  "githubRepoPaths": {
+    "pantanero/ootlelab": [
+      "/home/lmpp/Desktop/workbench/ootlelab"
+    ]
+  },
+  "lastReleaseNotesSeen": "2.1.75",
+  "groveConfigCache": {
+    "3a5e19b2-8234-4e00-be20-8c643f1c3f97": {
+      "grove_enabled": true,
+      "timestamp": 1773419665074
+    }
+  },
+  "cachedExtraUsageDisabledReason": "org_level_disabled",
+  "officialMarketplaceAutoInstallAttempted": true,
+  "officialMarketplaceAutoInstalled": true,
+  "skillUsage": {
+    "init": {
+      "usageCount": 1,
+      "lastUsedAt": 1773102137351
+    },
+    "article-writing": {
+      "usageCount": 2,
+      "lastUsedAt": 1773420026159
+    },
+    "statusline": {
+      "usageCount": 1,
+      "lastUsedAt": 1773421806881
+    },
+    "sessions": {
+      "usageCount": 5,
+      "lastUsedAt": 1773424207641
+    }
+  },
+  "lastPlanModeUse": 1773421745590,
+  "showSpinnerTree": false,
+  "voiceNoticeSeenCount": 3
+}
